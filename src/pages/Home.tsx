@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { useAudience } from "@/hooks/useAudience"
 import { cn } from "@/lib/utils"
 import { Seo } from "@/components/Seo"
+import { CopyEmail } from "@/components/CopyEmail"
 
 const EMAIL = "WilburWing@gmail.com"
 
@@ -184,9 +185,12 @@ function Contact() {
             I take on a small number of client projects each month, plus
             full-time AI Engineer roles. Email is fastest.
           </p>
-          <a href={`mailto:${EMAIL}`} className="hydro w-fit text-t28 font-medium sm:text-t36">
-            {EMAIL}
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href={`mailto:${EMAIL}`} className="hydro w-fit text-t28 font-medium sm:text-t36">
+              {EMAIL}
+            </a>
+            <CopyEmail email={EMAIL} />
+          </div>
           <p className="flex gap-5">
             <a href="https://github.com/wilburwing-art" target="_blank" rel="noreferrer" className="hydro">
               GitHub
