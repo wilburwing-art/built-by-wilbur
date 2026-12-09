@@ -328,6 +328,7 @@ WHERE ride_length_minutes < 0
     tags: ["AI", "MCP"],
     audience: "ai",
     status: "prototype",
+    github: "https://github.com/wilburwing-art/voice-to-blender",
     note: "Early prototype. Video walkthrough coming.",
     caseStudy: {
       problem:
@@ -353,6 +354,7 @@ WHERE ride_length_minutes < 0
     tags: ["Full-stack", "Shipped"],
     audience: "both",
     status: "live",
+    github: "https://github.com/wilburwing-art/formbook",
     live: "https://formbook-nine.vercel.app",
     screenshot: "/work/formbook.webp",
     caseStudy: {
