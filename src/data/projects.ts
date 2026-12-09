@@ -36,7 +36,7 @@ export interface Project {
   tags: string[]
   audience: Audience
   status: Status
-  /** Absent for analysis work that has no repo. */
+  /** Public repos only: a private repo 404s for visitors. Absent when there is no public repo. */
   github?: string
   live?: string
   note?: string
@@ -328,7 +328,6 @@ WHERE ride_length_minutes < 0
     tags: ["AI", "MCP"],
     audience: "ai",
     status: "prototype",
-    github: "https://github.com/wilburwing-art/voice-to-blender",
     note: "Early prototype. Video walkthrough coming.",
     caseStudy: {
       problem:
@@ -354,7 +353,6 @@ WHERE ride_length_minutes < 0
     tags: ["Full-stack", "Shipped"],
     audience: "both",
     status: "live",
-    github: "https://github.com/wilburwing-art/formbook",
     live: "https://formbook-nine.vercel.app",
     screenshot: "/work/formbook.webp",
     caseStudy: {
@@ -381,7 +379,6 @@ WHERE ride_length_minutes < 0
     tags: ["Shipped", "Design"],
     audience: "client",
     status: "live",
-    github: "https://github.com/wilburwing-art/hut-atlas",
     live: "https://hutatlas.com",
     screenshot: "/work/hut-atlas.webp",
     caseStudy: {
@@ -408,7 +405,6 @@ WHERE ride_length_minutes < 0
     tags: ["Product", "React"],
     audience: "client",
     status: "live",
-    github: "https://github.com/wilburwing-art/fourplex-project",
     caseStudy: {
       problem:
         "A fourplex build has roughly a thousand moving parts across lot research, zoning, lenders, and a 60-day pre-construction action plan. Keeping them in spreadsheets means you are always on the wrong tab when you need to be on a different tab.",
@@ -433,7 +429,6 @@ WHERE ride_length_minutes < 0
     tags: ["Shipped", "Design"],
     audience: "client",
     status: "live",
-    github: "https://github.com/wilburwing-art/hot-springs-atlas",
     live: "https://hotspringsatlas.com",
     caseStudy: {
       problem:
@@ -459,7 +454,6 @@ WHERE ride_length_minutes < 0
     tags: ["Shipped", "Design"],
     audience: "client",
     status: "live",
-    github: "https://github.com/wilburwing-art/campground-db",
     live: "https://campgroundatlas.com",
     screenshot: "/work/campground-atlas.webp",
   },
@@ -473,7 +467,6 @@ WHERE ride_length_minutes < 0
     tags: ["Shipped", "Design"],
     audience: "client",
     status: "live",
-    github: "https://github.com/wilburwing-art/slot-canyon-atlas",
     live: "https://slotcanyonatlas.com",
     screenshot: "/work/slot-canyon-atlas.webp",
   },
