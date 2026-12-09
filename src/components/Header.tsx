@@ -1,48 +1,32 @@
-import { Moon, Sun } from "lucide-react"
 import { Link } from "react-router-dom"
-import { Button } from "@/components/ui/button"
 
-export function Header({
-  dark,
-  toggleDark,
-}: {
-  dark: boolean
-  toggleDark: () => void
-}) {
+const NAV = [
+  { to: "/#work", label: "Work" },
+  { to: "/writing", label: "Writing" },
+  { to: "/#about", label: "About" },
+  { to: "/#contact", label: "Contact" },
+]
+
+export function Header() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto max-w-6xl px-6 h-14 flex items-center justify-between">
-        <Link to="/" className="font-mono text-sm tracking-tight font-semibold">
-          built by wilbur
+    <header className="sticky top-0 z-50 w-full border-b border-rule bg-paper">
+      <div className="mx-auto flex h-14 max-w-[1168px] items-center justify-between px-6">
+        <Link to="/" className="text-t16 font-bold">
+          Built by Wilbur
         </Link>
-        <nav className="flex items-center gap-1">
-          <Link
-            to="/#work"
-            className="hidden sm:inline-block text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 transition-colors"
-          >
-            Work
-          </Link>
-          <Link
-            to="/writing"
-            className="hidden sm:inline-block text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 transition-colors"
-          >
-            Writing
-          </Link>
-          <Link
-            to="/#about"
-            className="hidden sm:inline-block text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 transition-colors"
-          >
-            About
-          </Link>
-          <Link
-            to="/#contact"
-            className="hidden sm:inline-block text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 transition-colors"
-          >
-            Contact
-          </Link>
-          <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Toggle theme">
-            {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </Button>
+        <nav className="flex items-center gap-6 text-t14">
+          {NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="hidden text-ink-2 hover:text-ink sm:inline"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <a href="mailto:WilburWing@gmail.com" className="hydro sm:hidden">
+            Email
+          </a>
         </nav>
       </div>
     </header>

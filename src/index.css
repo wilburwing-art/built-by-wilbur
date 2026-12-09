@@ -1,104 +1,157 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
+/*
+ * Portfolio design system: a USGS topographic quadrangle.
+ * Each ink keeps the job it has on a printed quad:
+ *   black       names and text
+ *   brown       terrain (contours only, never text or buttons)
+ *   hydro blue  water, so here: anything you can follow (links, primary button),
+ *               set in italic the way USGS letters water features
+ *   green       woodland tint, used once as the work index ground
+ *   purple      photorevision, marks what changed recently
+ * Type is Public Sans, the US government's open typeface, on a classic
+ * 12/14/16/21/28/36/48/72 scale. The unlisted pages carry their own CSS.
+ */
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-primary: var(--hydro);
+  --color-primary-foreground: var(--paper);
+  --color-secondary: var(--paper-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--paper-2);
+  --color-muted-foreground: var(--ink-2);
+  --color-border: var(--rule);
+  --color-ring: var(--hydro);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-contour: var(--contour);
+  --color-contour-index: var(--contour-index);
+  --color-hydro: var(--hydro);
+  --color-hydro-deep: var(--hydro-deep);
+  --color-woodland: var(--woodland);
+  --color-revision: var(--revision);
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --paper: #fcfcfa;
+  --paper-2: #f2f3ef;
+  --ink: #000000;
+  --ink-2: #4a4a46;
+  --rule: #c9cbc4;
+  --contour: #a8784c;
+  --contour-index: #7d5532;
+  --hydro: #1f5fa0;
+  --hydro-deep: #164878;
+  --woodland: #ddebd3;
+  --revision: #8e2c7a;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+@utility text-t12 {
+  font-size: 12px;
+  line-height: 18px;
+}
+@utility text-t14 {
+  font-size: 14px;
+  line-height: 21px;
+}
+@utility text-t16 {
+  font-size: 16px;
+  line-height: 26px;
+}
+@utility text-t21 {
+  font-size: 21px;
+  line-height: 31px;
+}
+@utility text-t28 {
+  font-size: 28px;
+  line-height: 35px;
+  font-weight: 600;
+}
+@utility text-t36 {
+  font-size: 36px;
+  line-height: 43px;
+  font-weight: 600;
+}
+@utility text-t48 {
+  font-size: 48px;
+  line-height: 54px;
+  font-weight: 700;
+}
+@utility text-t72 {
+  font-size: 72px;
+  line-height: 76px;
+  font-weight: 800;
+}
+
+/* Water lettering: links read as something you can follow. */
+@utility hydro {
+  color: var(--hydro);
+  font-style: italic;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--hydro) 35%, transparent);
+  transition: text-decoration-color 120ms;
+  &:hover {
+    color: var(--hydro-deep);
+    text-decoration-color: currentColor;
+  }
+}
+
+@utility measure {
+  max-width: 68ch;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-rule;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-paper text-ink font-sans antialiased text-t16;
   }
   html {
     scroll-behavior: smooth;
   }
+  :focus-visible {
+    outline: 2px solid var(--hydro);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
+/* The one motion on the page: contours draw in once on first load. */
+.topo-draw path {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: topo-draw 1.4s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+}
+.topo-draw .c-index {
+  animation-delay: 0.15s;
+}
+@keyframes topo-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
-
-@keyframes float-slow {
-  0%, 100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(20px, -20px);
+@media (prefers-reduced-motion: reduce) {
+  .topo-draw path {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
 }

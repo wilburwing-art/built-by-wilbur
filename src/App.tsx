@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect } from "react"
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom"
-import { AnimatePresence } from "framer-motion"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import { Home } from "@/pages/Home"
@@ -8,9 +7,6 @@ import { ProjectCaseStudy } from "@/pages/ProjectCaseStudy"
 import { Writing } from "@/pages/Writing"
 import { Post } from "@/pages/Post"
 import { Prices } from "@/pages/Prices"
-import { useDarkMode } from "@/hooks/useDarkMode"
-import { PageFade } from "@/components/motion"
-import { ScrollProgress } from "@/components/Reactive"
 
 // Split out: the recipe data is ~25 kB gzipped and the portfolio should not
 // ship it to everyone who lands on the home page.
@@ -41,92 +37,53 @@ function ScrollManager() {
   return null
 }
 
-function AnimatedRoutes() {
-  const location = useLocation()
-  const key = isKitchen(location.pathname) ? "/kitchen" : location.pathname
+function AppRoutes() {
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={key}>
-        <Route
-          path="/"
-          element={
-            <PageFade>
-              <Home />
-            </PageFade>
-          }
-        />
-        <Route
-          path="/project/:slug"
-          element={
-            <PageFade>
-              <ProjectCaseStudy />
-            </PageFade>
-          }
-        />
-        <Route
-          path="/writing"
-          element={
-            <PageFade>
-              <Writing />
-            </PageFade>
-          }
-        />
-        <Route
-          path="/writing/:slug"
-          element={
-            <PageFade>
-              <Post />
-            </PageFade>
-          }
-        />
-        <Route
-          path="/prices"
-          element={<Prices />}
-        />
-        <Route
-          path="/kitchen"
-          element={
-            <Suspense fallback={null}>
-              <Kitchen />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/kitchen/:slug"
-          element={
-            <Suspense fallback={null}>
-              <Kitchen />
-            </Suspense>
-          }
-        />
-      </Routes>
-    </AnimatePresence>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/project/:slug" element={<ProjectCaseStudy />} />
+      <Route path="/writing" element={<Writing />} />
+      <Route path="/writing/:slug" element={<Post />} />
+      <Route path="/prices" element={<Prices />} />
+      <Route
+        path="/kitchen"
+        element={
+          <Suspense fallback={null}>
+            <Kitchen />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/kitchen/:slug"
+        element={
+          <Suspense fallback={null}>
+            <Kitchen />
+          </Suspense>
+        }
+      />
+    </Routes>
   )
 }
 
 function Shell() {
-  const [dark, setDark] = useDarkMode()
   const location = useLocation()
   const bare = isKitchen(location.pathname) || isPrices(location.pathname)
 
-  // useDarkMode stays mounted either way: it is the only thing that manages the
-  // .dark class on <html>, and the kitchen sets its own colours regardless.
   if (bare) {
     return (
       <div className="min-h-screen">
         <ScrollManager />
-        <AnimatedRoutes />
+        <AppRoutes />
       </div>
     )
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <ScrollProgress />
-      <Header dark={dark} toggleDark={() => setDark(!dark)} />
+      <Header />
       <main className="flex-1">
         <ScrollManager />
-        <AnimatedRoutes />
+        <AppRoutes />
       </main>
       <Footer />
     </div>

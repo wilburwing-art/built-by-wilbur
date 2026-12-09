@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 import { posts } from "@/data/posts"
 import { Badge } from "@/components/ui/badge"
@@ -22,48 +21,41 @@ export function Writing() {
         path="/writing"
       />
       <header className="mb-12">
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-2">
-          Writing
-        </p>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-tight mb-4">
+        <h1 className="mb-4 text-t36 sm:text-t48">
           Notes on building.
         </h1>
-        <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
+        <p className="max-w-2xl text-t21 text-ink">
           Short pieces on how I think about AI engineering, data pipelines,
           and web craft. Drafts appear first, polished versions follow.
         </p>
       </header>
 
-      <ul className="flex flex-col divide-y divide-border/60">
+      <ul className="flex flex-col border-t border-border">
         {posts.map((p) => (
-          <li key={p.slug}>
+          <li key={p.slug} className="border-b border-border">
             <Link
               to={`/writing/${p.slug}`}
-              className="group flex flex-col gap-2 py-6 transition-colors hover:bg-muted/20 -mx-4 px-4 rounded-md"
+              className="group flex flex-col gap-2 py-6"
             >
-              <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 text-t14 tabular-nums text-ink-2">
                 <span>{formatDate(p.date)}</span>
                 {p.status === "draft" && (
-                  <Badge variant="muted" className="text-[10px]">
+                  <Badge variant="muted">
                     Draft
                   </Badge>
                 )}
                 {p.tags.map((t) => (
-                  <Badge key={t} variant="outline" className="text-[10px]">
+                  <Badge key={t} variant="outline">
                     {t}
                   </Badge>
                 ))}
               </div>
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight group-hover:underline decoration-muted-foreground underline-offset-4">
+              <h2 className="text-t21 font-semibold group-hover:text-hydro">
                 {p.title}
               </h2>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-ink-2">
                 {p.summary}
               </p>
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                Read
-                <ArrowRight className="size-4" />
-              </span>
             </Link>
           </li>
         ))}

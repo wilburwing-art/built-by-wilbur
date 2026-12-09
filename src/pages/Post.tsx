@@ -1,8 +1,7 @@
-import { ArrowLeft } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import { bySlug } from "@/data/posts"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Seo } from "@/components/Seo"
 
 function formatDate(iso: string) {
@@ -21,15 +20,10 @@ export function Post() {
   if (!post) {
     return (
       <section className="mx-auto max-w-3xl px-6 py-24 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight mb-3">
+        <h1 className="text-3xl font-semibold mb-3">
           Post not found
         </h1>
-        <Link to="/writing">
-          <Button variant="outline" className="gap-2">
-            <ArrowLeft className="size-4" />
-            Back to writing
-          </Button>
-        </Link>
+        <Link to="/writing" className={buttonVariants({ variant: "outline" })}>Back to writing</Link>
       </section>
     )
   }
@@ -44,35 +38,34 @@ export function Post() {
       />
       <Link
         to="/writing"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-10"
+        className="hydro mb-12 inline-block"
       >
-        <ArrowLeft className="size-4" />
         Back to writing
       </Link>
 
       <header className="flex flex-col gap-4 mb-10">
-        <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-t14 tabular-nums text-ink-2">
           <span>{formatDate(post.date)}</span>
           {post.status === "draft" && (
-            <Badge variant="muted" className="text-[10px]">
+            <Badge variant="muted">
               Draft
             </Badge>
           )}
           {post.tags.map((t) => (
-            <Badge key={t} variant="outline" className="text-[10px]">
+            <Badge key={t} variant="outline">
               {t}
             </Badge>
           ))}
         </div>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-tight">
+        <h1 className="text-t36 sm:text-t48">
           {post.title}
         </h1>
-        <p className="text-lg text-muted-foreground leading-relaxed">
+        <p className="text-t21 text-ink">
           {post.summary}
         </p>
       </header>
 
-      <div className="flex flex-col gap-6 text-base leading-relaxed text-foreground">
+      <div className="flex flex-col gap-6 text-t16 leading-[28px]">
         {post.body.split("\n\n").map((para, i) => (
           <p key={i}>{para}</p>
         ))}

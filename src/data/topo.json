@@ -1,0 +1,32 @@
+{
+  "source": "USGS 3DEP elevation, public domain",
+  "interval_m": 40,
+  "index_every_m": 200,
+  "view": {
+    "w": 1600,
+    "h": 938
+  },
+  "width_km": 27.3,
+  "nw": {
+    "lat": 40.6701,
+    "lon": -111.8673
+  },
+  "se": {
+    "lat": 40.528,
+    "lon": -111.5431
+  },
+  "peaks": [
+    {
+      "name": "Mount Olympus",
+      "elev_m": 2747,
+      "x": 477.2,
+      "y": 90.3
+    },
+    {
+      "name": "Twin Peaks",
+      "elev_m": 3450,
+      "x": 721.3,
+      "y": 502.8
+    }
+  ]
+}
