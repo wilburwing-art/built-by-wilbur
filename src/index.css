@@ -136,8 +136,8 @@
 
 /* The one motion on the page: contours draw in once on first load. */
 .topo-draw path {
-  stroke-dasharray: 2400;
-  stroke-dashoffset: 2400;
+  stroke-dasharray: 7500; /* longer than the longest contour (7,422 units), or its tail never draws */
+  stroke-dashoffset: 7500;
   animation: topo-draw 1.4s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
 }
 .topo-draw .c-index {
