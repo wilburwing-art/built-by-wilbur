@@ -85,9 +85,40 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/ski-soak",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ski-soak/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ski-soak/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/ski-soak",
+      "destination": "/ski-soak/index.html"
+    },
     {
       "source": "/woodshop",
       "destination": "/woodshop/index.html"
