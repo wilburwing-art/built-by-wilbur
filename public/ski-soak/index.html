@@ -5,169 +5,391 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Ski, soak, repeat</title>
+<link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-:root{color-scheme:dark;--bg:#0a0e14;--card:#141c28;--line:#243244;--txt:#dce6f2;--dim:#8fa3bb;--gold:#ffd166;--bamboo:#d9a441;--todo:#ffb4a2}
+/*
+ * Same quad as the home page: black for names, brown for terrain only,
+ * hydro blue italic for anything you can follow (and for springs on the map),
+ * woodland green once as the index ground, purple for what still needs a check.
+ */
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/public-sans-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/public-sans-latin-wght-italic.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+:root{--paper:#fcfcfa;--paper-2:#f2f3ef;--ink:#000;--ink-2:#4a4a46;--rule:#c9cbc4;--contour:#a8784c;--contour-index:#7d5532;--hydro:#1f5fa0;--hydro-deep:#164878;--woodland:#ddebd3;--revision:#8e2c7a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:28px;line-height:1.2;margin:0 0 8px}
-h2{font-size:21px;margin:34px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
-h3{font-size:19px;margin:0 0 6px;color:var(--gold)}
-a{color:var(--bamboo);word-break:break-word}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}
-code.copy{cursor:pointer;white-space:nowrap}
-code.copied{background:var(--gold);color:#000}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 4px}
-th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
-th{background:var(--card);color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;width:64px}
-strong,b{color:#fff}
-li{margin:5px 0}
-.stamp{color:var(--dim);font-size:13px;margin-bottom:16px}
-.lede{font-size:17px}
-.pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-.pick p{margin:0 0 8px}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-.stats span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13.5px;color:var(--dim)}
-.note{color:var(--todo);font-size:14px;margin-top:8px!important}
-.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:14px 0}
-.callout p{margin:0}
-.dim{color:var(--dim)}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/26px "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--hydro);outline-offset:2px}
+.wrap{max-width:1056px;margin:0 auto;padding:0 20px}
+a{color:var(--hydro);font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--hydro) 35%,transparent)}
+a:hover{color:var(--hydro-deep);text-decoration-color:currentColor}
+b,strong{font-weight:600}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:-.01em}
+code.copy{cursor:pointer;white-space:nowrap;border-bottom:1px dotted var(--ink-2)}
+code.copy:hover{background:var(--paper-2)}
+code.copied{background:var(--ink);color:var(--paper)}
+
+/* header, as on the home page */
+.bar{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.bar .home{color:var(--ink);font-style:normal;font-weight:700;text-decoration:none;font-size:16px}
+.bar nav{display:flex;gap:22px;font-size:14px}
+.bar nav a{color:var(--ink);font-style:normal;text-decoration:none}
+.bar nav a:hover{color:var(--hydro)}
+@media (max-width:560px){.bar nav{gap:14px}.bar nav .wide{display:none}}
+
+/* title */
+.intro{padding:48px 20px 8px}
+.kicker{font-size:12px;line-height:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+h1{font-size:48px;line-height:54px;font-weight:700;margin:6px 0 14px;letter-spacing:-.01em}
+@media (max-width:560px){h1{font-size:36px;line-height:43px}}
+.lede{font-size:21px;line-height:31px;max-width:62ch;margin:0 0 18px}
+.howto{max-width:68ch;color:var(--ink-2);font-size:14px;line-height:21px;border-left:2px solid var(--ink);padding:2px 0 2px 12px;margin:0}
+.howto b{color:var(--ink)}
+
+/* map with a quad collar */
+.mapsec{padding-top:28px;padding-bottom:8px}
+.collar{display:flex;justify-content:space-between;gap:12px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;line-height:16px;color:var(--ink-2);padding:0 0 6px}
+.collar.bottom{padding:8px 0 0;align-items:flex-start;font-family:"Public Sans",system-ui,sans-serif;font-size:12px;line-height:18px}
+.collar.bottom .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;white-space:nowrap}
+#map{height:min(68vh,620px);min-height:380px;border:1px solid var(--ink-2);background:var(--paper-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-spring{width:14px;height:14px;border-radius:50%;background:var(--hydro);border:1.5px solid var(--paper);box-shadow:0 0 0 1px var(--hydro)}
+.lg-van{width:10px;height:10px;background:var(--ink)}
+.lg-top{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--contour-index)}
+.lg-line{width:18px;border-top:2px dashed var(--contour-index)}
+
+/* leaflet, flattened to print */
+.leaflet-container{font:13px/19px "Public Sans",system-ui,sans-serif;background:var(--paper-2)}
+.leaflet-bar,.leaflet-control-layers{border:1px solid var(--ink-2)!important;border-radius:3px!important;box-shadow:none!important}
+.leaflet-bar a{color:var(--ink);font-style:normal;border-radius:0!important}
+.leaflet-control-layers-expanded{padding:6px 10px;font-size:13px}
+.leaflet-popup-content-wrapper{border-radius:3px;border:1px solid var(--ink-2);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.leaflet-popup-tip{border:1px solid var(--ink-2);box-shadow:none}
+.leaflet-popup-content{margin:12px 14px;min-width:200px}
+.leaflet-popup-content h4{margin:0 0 2px;font-size:16px;line-height:22px;font-weight:700}
+.leaflet-popup-content p{margin:4px 0}
+.leaflet-popup-content img{display:block;width:100%;height:120px;object-fit:cover;margin:0 0 8px;border:1px solid var(--rule)}
+.leaflet-control-scale-line{border-color:var(--ink);background:rgba(252,252,250,.85);font:11px/14px "JetBrains Mono",monospace;color:var(--ink)}
+.leaflet-control-attribution{font-size:10px;background:rgba(252,252,250,.85)!important}
+.leaflet-control-attribution a{font-style:normal}
+.pin-spring{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--hydro);color:var(--paper);font:700 12px/1 "Public Sans",sans-serif;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--hydro),0 1px 3px rgba(0,0,0,.35)}
+.pin-spring.minor{box-shadow:0 0 0 1px var(--hydro)}
+.pin-spring.on{background:var(--ink);box-shadow:0 0 0 1px var(--ink),0 1px 3px rgba(0,0,0,.35)}
+.pin-van{background:var(--ink);border:1.5px solid var(--paper)}
+.pin-top svg{display:block;overflow:visible}
+.pin-label{background:var(--paper);border:1px solid var(--ink-2);border-radius:2px;box-shadow:none;font-size:12px;line-height:16px;padding:1px 5px;font-weight:600}
+.pin-label:before{display:none}
+
+/* picks on the woodland ground */
+.index{background:var(--woodland);margin-top:40px;padding:48px 0 56px}
+.secthead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 24px}
+h2{font-size:36px;line-height:43px;font-weight:600;margin:0}
+@media (max-width:560px){h2{font-size:28px;line-height:35px}}
+.secthead p{margin:0;color:var(--ink-2);font-size:14px;line-height:21px;max-width:52ch}
+.pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;background:var(--paper);border:1px solid var(--ink-2);margin:0 0 20px;scroll-margin-top:72px}
+.pick.nophoto{grid-template-columns:1fr}
+.pick.nophoto td:first-of-type{width:1%;white-space:nowrap}
+.pick:target,.pick.active{outline:2px solid var(--hydro);outline-offset:3px}
+@media (max-width:760px){.pick{grid-template-columns:1fr}}
+.photo{margin:0;position:relative;border-right:1px solid var(--ink-2);background:var(--paper-2);display:flex;flex-direction:column}
+@media (max-width:760px){.photo{border-right:0;border-bottom:1px solid var(--ink-2)}}
+.photo img{display:block;width:100%;flex:1;min-height:240px;max-height:520px;object-fit:cover}
+.photo figcaption{font-size:12px;line-height:17px;color:var(--ink-2);padding:8px 12px;border-top:1px solid var(--rule)}
+.photo figcaption a{font-size:12px}
+.body{padding:20px 22px 18px;min-width:0}
+.body .kicker{display:flex;justify-content:space-between;gap:10px}
+h3{font-size:28px;line-height:35px;font-weight:600;margin:4px 0 6px}
+.body > p{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);margin:14px 0 12px}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{padding:8px 10px 8px 0}
+.stats dt{font-size:11px;line-height:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.stats dd{margin:2px 0 0;font-size:20px;line-height:26px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.stats dd small{font-size:12px;font-weight:400;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px;margin:4px 0 8px}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;text-align:left;vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600;width:62px}
+td a{font-size:13px}
+.tablewrap{overflow-x:auto}
+.note{color:var(--revision);font-size:14px;line-height:20px;margin:8px 0 0!important;padding-left:12px;border-left:2px solid var(--revision)}
+.actions{display:flex;gap:16px;align-items:center;margin-top:12px}
+.btn{font:600 14px/1 "Public Sans",sans-serif;background:var(--hydro);color:var(--paper);border:0;border-radius:3px;padding:10px 14px;cursor:pointer}
+.btn:hover{background:var(--hydro-deep)}
+
+/* the rest of the sheet */
+.plain{padding:48px 20px 0}
+.plain h2{font-size:28px;line-height:35px;margin:0 0 10px}
+.plain > p,.plain li{max-width:72ch}
+.plain ul{padding-left:20px}
+.plain li{margin:6px 0}
+.route{border-top:1px solid var(--ink);padding-top:40px;margin-top:8px}
+.sources{color:var(--ink-2);font-size:14px;line-height:21px}
+footer{margin-top:56px;border-top:1px solid var(--rule);padding:20px 0 40px;font-size:12px;line-height:18px;color:var(--ink-2)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>Ski, soak, repeat</h1>
-<div class="stamp">Western US and Canada hot springs research · 2026-12-10</div>
-<p class="lede">Park the van on a plowed road, skin 2,000 to 4,000 ft, ski steep north-facing terrain back to the van, then soak in a natural riverside hot spring. 483 springs checked against USGS terrain; these are the ones that work.</p>
-<div class="callout"><p><b>How to use:</b> tap any coordinate to copy it, then paste it into onX search. Turn on the slope-angle layer and look at the north side of the top. Every pick still needs a check by eye: soak status, plowing and parking are not verified here.</p></div>
+<header class="bar"><div class="wrap">
+<a class="home" href="/">Built by Wilbur</a>
+<nav><a href="#map-section">Map</a><a href="#picks">Picks</a><a href="#us-395">US 395</a><a class="wide" href="#method">Method</a></nav>
+</div></header>
 
-<h2>Top picks</h2>
-<section class="pick"><h3>1. Jerry Johnson, ID</h3>
+<main>
+<section class="intro wrap">
+<div class="kicker">Western US and Canada hot springs research · 2026-12-10</div>
+<h1>Ski, soak, repeat</h1>
+<p class="lede">Park the van on a plowed road, skin 2,000 to 4,000 ft, ski steep north-facing terrain back to the van, then soak in a natural riverside hot spring. 483 springs checked against USGS terrain; these are the ones that work.</p>
+<p class="howto"><b>How to use:</b> tap any coordinate to copy it, then paste it into onX search. Turn on the slope-angle layer and look at the north side of the top. Every pick still needs a check by eye: soak status, plowing and parking are not verified here.</p>
+</section>
+
+<section class="mapsec wrap" id="map-section" aria-label="Map of every pick">
+<div class="collar"><span id="nw">&nbsp;</span><span id="ne">&nbsp;</span></div>
+<div id="map" role="region" aria-label="Map: springs, van spots and tour tops"></div>
+<div class="collar bottom">
+<div class="legend"><span><i class="lg-spring"></i>Hot spring</span><span><i class="lg-van"></i>Van, plowed road</span><span><i class="lg-top"></i>Tour top</span><span><i class="lg-line"></i>Tour line</span></div>
+<span class="mono" id="se">&nbsp;</span>
+</div>
+</section>
+
+<section class="index" id="picks">
+<div class="wrap">
+<div class="secthead"><h2>Top picks</h2><p>Ranked by how well the van, the tour and the soak fit together. Photos show the spring in summer; none of them is a winter condition report.</p></div>
+
+<article class="pick" id="jerry-johnson" data-label="1" data-name="Jerry Johnson" data-pins='[["spring","Jerry Johnson",46.46273,-114.87312],["van","Van, US 12",46.47565,-114.88489],["top","Top, 7,182 ft",46.4448,-114.92472]]'>
+<figure class="photo"><img src="img/jerry-johnson.jpg" width="1000" height="749" loading="lazy" alt="Clear pool ringed by rocks beside a big boulder, conifers behind"><figcaption>Jerry Johnson pools on Warm Springs Creek. Photo: <a href="https://commons.wikimedia.org/wiki/File:Puddle_of_Tranquility_(6865385474).jpg">Los Paseos from Earth</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 1 · Idaho</span><span>No forecast</span></div>
+<h3>Jerry Johnson</h3>
 <p>Closest match. Lowest van, biggest vert, 1.7 km to the spring.</p>
-<div class="stats"><span><b>4,070 ft</b> vert</span><span><b>7.47 km²</b> steep N</span><span><b>1.7 km</b> van to spring</span><span><b>370 to 525 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>4,070 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>7.47 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>1.7 <small>km</small></dd></div><div><dt>Top snow</dt><dd>370 to 525 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">46.47565, -114.88489</code></td><td>US 12, 3,112 ft, 177 to 307 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.47565,-114.88489">map</a> · <a href="https://caltopo.com/map.html#ll=46.47565,-114.88489&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">46.44480, -114.92472</code></td><td>7,182 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.4448,-114.92472">map</a> · <a href="https://caltopo.com/map.html#ll=46.4448,-114.92472&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">46.46273, -114.87312</code></td><td>Warm Springs Creek, 39 m; 1.5 km trail from US 12 · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.46273,-114.87312">map</a> · <a href="https://caltopo.com/map.html#ll=46.46273,-114.87312&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">None. WCMAC Bitterroot zone is 20 km away.</td></tr>
-</table></section>
-<section class="pick"><h3>2. Pine Flats, ID</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick nophoto" id="pine-flats" data-label="2" data-name="Pine Flats" data-pins='[["spring","Pine Flats",44.06052,-115.68778],["van","Van, Banks Lowman Rd",44.06535,-115.70875],["top","Top, 7,622 ft",44.02344,-115.72316]]'>
+<div class="body">
+<div class="kicker"><span>No. 2 · Idaho</span><span>No forecast</span></div>
+<h3>Pine Flats</h3>
 <p>Spring on the river, 1.8 km from the van.</p>
-<div class="stats"><span><b>3,427 ft</b> vert</span><span><b>6.95 km²</b> steep N</span><span><b>1.8 km</b> van to spring</span><span><b>384 to 545 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,427 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>6.95 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>1.8 <small>km</small></dd></div><div><dt>Top snow</dt><dd>384 to 545 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">44.06535, -115.70875</code></td><td>Banks Lowman Rd, 4,195 ft, 109 to 189 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.06535,-115.70875">map</a> · <a href="https://caltopo.com/map.html#ll=44.06535,-115.70875&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">44.02344, -115.72316</code></td><td>7,622 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.02344,-115.72316">map</a> · <a href="https://caltopo.com/map.html#ll=44.02344,-115.72316&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">44.06052, -115.68778</code></td><td>South Fork Payette, 65 m; 0.1 km from the road · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.06052,-115.68778">map</a> · <a href="https://caltopo.com/map.html#ll=44.06052,-115.68778&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">None. Sawtooth AC Banner Summit zone is 39 km away.</td></tr>
-</table></section>
-<section class="pick"><h3>3. Sunbeam, ID</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="sunbeam" data-label="3" data-name="Sunbeam" data-pins='[["spring","Sunbeam",44.2667,-114.7283],["van","Van, ID 75",44.25015,-114.68192],["top","Top, 9,687 ft",44.20965,-114.65794]]'>
+<figure class="photo"><img src="img/sunbeam.jpg" width="750" height="1000" loading="lazy" alt="Rock-walled soaking pool at the edge of a river below a sagebrush slope"><figcaption>Sunbeam, on the Salmon River at ID 75. Photo: <a href="https://commons.wikimedia.org/wiki/File:Sunbeam_hot_spring,_Idaho.jpg">TheHotSpringProject</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 3 · Idaho</span><span>Edge of coverage</span></div>
+<h3>Sunbeam</h3>
 <p>Salmon River roadside soak with a high, cold van spot.</p>
-<div class="stats"><span><b>3,856 ft</b> vert</span><span><b>7.0 km²</b> steep N</span><span><b>4.1 km</b> van to spring</span><span><b>223 to 316 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,856 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>7.0 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>4.1 <small>km</small></dd></div><div><dt>Top snow</dt><dd>223 to 316 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">44.25015, -114.68192</code></td><td>ID 75, 5,831 ft, 87 to 151 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.25015,-114.68192">map</a> · <a href="https://caltopo.com/map.html#ll=44.25015,-114.68192&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">44.20965, -114.65794</code></td><td>9,687 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.20965,-114.65794">map</a> · <a href="https://caltopo.com/map.html#ll=44.20965,-114.65794&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">44.26670, -114.72830</code></td><td>Salmon River, 25 m; at the road · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.2667,-114.7283">map</a> · <a href="https://caltopo.com/map.html#ll=44.2667,-114.7283&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">Edge of coverage. Sawtooth AC Galena zone is 1.3 km away.</td></tr>
-</table></section>
-<section class="pick"><h3>4. Kirkham, ID</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="kirkham" data-label="4" data-name="Kirkham" data-pins='[["spring","Kirkham",44.07279,-115.5448],["van","Van, ID 21",44.11808,-115.41179],["top","Jackson Peak, 8,106 ft",44.08543,-115.41393]]'>
+<figure class="photo"><img src="img/kirkham.jpg" width="1000" height="666" loading="lazy" alt="Steaming hot waterfalls pouring over rock ledges into blue pools, pines in morning sun"><figcaption>Kirkham's falls into the South Fork Payette. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kirkham_Hot_Springs_(16036174416).jpg">j.a.woodhouse</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 4 · Idaho</span><span>No forecast</span></div>
+<h3>Kirkham</h3>
 <p>Same river as Pine Flats, with the Jackson Peak tour off ID 21.</p>
-<div class="stats"><span><b>3,728 ft</b> vert</span><span><b>6.72 km²</b> steep N</span><span><b>11.8 km</b> van to spring</span><span><b>394 to 559 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,728 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>6.72 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>11.8 <small>km</small></dd></div><div><dt>Top snow</dt><dd>394 to 559 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">44.11808, -115.41179</code></td><td>ID 21, 4,379 ft, 113 to 196 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.11808,-115.41179">map</a> · <a href="https://caltopo.com/map.html#ll=44.11808,-115.41179&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">44.08543, -115.41393</code></td><td>Jackson Peak, 8,106 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.08543,-115.41393">map</a> · <a href="https://caltopo.com/map.html#ll=44.08543,-115.41393&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">44.07279, -115.54480</code></td><td>South Fork Payette, 23 m; at the road · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.07279,-115.5448">map</a> · <a href="https://caltopo.com/map.html#ll=44.07279,-115.5448&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">None. Sawtooth AC is 18 km away. ID 21 closes for avalanche control.</td></tr>
-</table></section>
-<section class="pick"><h3>5. Rico, CO</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="rico" data-label="5" data-name="Rico" data-pins='[["spring","Rico",37.70078,-108.03042],["van","Van, CO 145",37.72352,-108.03016],["top","Harts Peak, 12,641 ft",37.70415,-107.9879]]'>
+<figure class="photo"><img src="img/rico-dolores.jpg" width="1000" height="666" loading="lazy" alt="The Dolores River winding through a green valley with forested slopes"><figcaption>The Dolores River near Rico; no license-clear photo of the spring itself turned up. Photo: <a href="https://commons.wikimedia.org/wiki/File:Dolores_River_near_Rico_Colorado.jpg">PGHolbrook</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 5 · Colorado</span><span>CAIC</span></div>
+<h3>Rico</h3>
 <p>Best pick with an avalanche forecast, and the highest terrain.</p>
-<div class="stats"><span><b>3,750 ft</b> vert</span><span><b>3.11 km²</b> steep N</span><span><b>2.5 km</b> van to spring</span><span><b>225 to 319 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,750 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>3.11 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>2.5 <small>km</small></dd></div><div><dt>Top snow</dt><dd>225 to 319 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">37.72352, -108.03016</code></td><td>CO 145, 8,891 ft, 172 to 244 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=37.72352,-108.03016">map</a> · <a href="https://caltopo.com/map.html#ll=37.72352,-108.03016&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">37.70415, -107.98790</code></td><td>Harts Peak, 12,641 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=37.70415,-107.9879">map</a> · <a href="https://caltopo.com/map.html#ll=37.70415,-107.9879&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">37.70078, -108.03042</code></td><td>Dolores River, 14 m; 0.2 km from the road · <a href="https://www.google.com/maps/search/?api=1&amp;query=37.70078,-108.03042">map</a> · <a href="https://caltopo.com/map.html#ll=37.70078,-108.03042&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">CAIC.</td></tr>
-</table><p class="note">Listed in OSM as &quot;Rico 2&quot;. Which pool it is, and whether it is soakable, is unchecked.</p></section>
-<section class="pick"><h3>6. Manby (Stagecoach), NM</h3>
+</table></div>
+<p class="note">Listed in OSM as &quot;Rico 2&quot;. Which pool it is, and whether it is soakable, is unchecked.</p>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="manby" data-label="6" data-name="Manby (Stagecoach)" data-pins='[["spring","Manby (Stagecoach)",36.50834,-105.72407],["van","Van, NM 150",36.57706,-105.50603],["top","South Fork Peak, 12,379 ft",36.54631,-105.46903]]'>
+<figure class="photo"><img src="img/manby.jpg" width="1000" height="750" loading="lazy" alt="Small rock pool on the bank of the Rio Grande below a basalt gorge wall"><figcaption>Manby's main pool, right on the Rio Grande. Photo: <a href="https://commons.wikimedia.org/wiki/File:Manby_Hot_Spring,_Rio_Grande_Gorge_-_overview.jpg">Jessica Reeder</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 6 · New Mexico</span><span>Taos AC</span></div>
+<h3>Manby (Stagecoach)</h3>
 <p>Rio Grande Gorge soak plus a tour off the Taos Ski Valley road.</p>
-<div class="stats"><span><b>3,971 ft</b> vert</span><span><b>5.25 km²</b> steep N</span><span><b>20.9 km</b> van to spring</span><span><b>260 to 369 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,971 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>5.25 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>20.9 <small>km</small></dd></div><div><dt>Top snow</dt><dd>260 to 369 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">36.57706, -105.50603</code></td><td>NM 150, 8,408 ft, 105 to 149 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=36.57706,-105.50603">map</a> · <a href="https://caltopo.com/map.html#ll=36.57706,-105.50603&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">36.54631, -105.46903</code></td><td>South Fork Peak, 12,379 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=36.54631,-105.46903">map</a> · <a href="https://caltopo.com/map.html#ll=36.54631,-105.46903&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">36.50834, -105.72407</code></td><td>Rio Grande, 22 m; 3.0 km walk from a year-round road · <a href="https://www.google.com/maps/search/?api=1&amp;query=36.50834,-105.72407">map</a> · <a href="https://caltopo.com/map.html#ll=36.50834,-105.72407&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">Taos Avalanche Center.</td></tr>
-</table></section>
-<section class="pick"><h3>7. Scenic, WA</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="scenic" data-label="7" data-name="Scenic" data-pins='[["spring","Scenic",47.7089,-121.138],["van","Van, US 2",47.71684,-121.12361],["top","Top, 6,755 ft",47.67486,-121.108]]'>
+<figure class="photo"><img src="img/scenic-1900.jpg" width="642" height="510" loading="lazy" alt="Historic photo of a three-story hotel with a Scenic Hot Springs sign, forest behind"><figcaption>The Scenic Hot Springs Hotel, about 1900; the hotel is long gone. Photo: <a href="https://commons.wikimedia.org/wiki/File:Scenic_Hot_Springs_Hotel,_Scenic,_Washington,_ca_1900_(HESTER_0).jpeg">Wilhelm Hester</a>, public domain</figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 7 · Washington</span><span>NWAC</span></div>
+<h3>Scenic</h3>
 <p>Most snow and most steep north terrain of anything checked. Sits on a creek feeding the Tye River, so it qualifies under the creek-side rule.</p>
-<div class="stats"><span><b>3,949 ft</b> vert</span><span><b>7.99 km²</b> steep N</span><span><b>1.4 km</b> van to spring</span><span><b>515 to 732 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,949 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>7.99 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>1.4 <small>km</small></dd></div><div><dt>Top snow</dt><dd>515 to 732 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">47.71684, -121.12361</code></td><td>US 2, Stevens Pass, 2,806 ft, 213 to 296 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=47.71684,-121.12361">map</a> · <a href="https://caltopo.com/map.html#ll=47.71684,-121.12361&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">47.67486, -121.10800</code></td><td>6,755 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=47.67486,-121.108">map</a> · <a href="https://caltopo.com/map.html#ll=47.67486,-121.108&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">47.70890, -121.13800</code></td><td>Tye River headwater creek, at the spring; 0.6 km from US 2 · <a href="https://www.google.com/maps/search/?api=1&amp;query=47.7089,-121.138">map</a> · <a href="https://caltopo.com/map.html#ll=47.7089,-121.138&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">NWAC Stevens Pass.</td></tr>
-</table><p class="note">Private land and reservation only, as far as I recall. Unverified.</p></section>
-<section class="pick"><h3>8. Bonneville, ID</h3>
+</table></div>
+<p class="note">Private land and reservation only, as far as I recall. Unverified.</p>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="bonneville" data-label="8" data-name="Bonneville" data-pins='[["spring","Bonneville",44.15675,-115.31465],["van","Van, ID 21",44.17716,-115.24664],["top","Top, 8,812 ft",44.13419,-115.22866]]'>
+<figure class="photo"><img src="img/bonneville.jpg" width="750" height="1000" loading="lazy" alt="Mineral-crusted creek bed running between pines under a blue sky"><figcaption>Bonneville's creek below the source. Photo: <a href="https://commons.wikimedia.org/wiki/File:Bonneville_Hot_Springs.jpg">TheHotSpringProject</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 8 · Idaho</span><span>No forecast</span></div>
+<h3>Bonneville</h3>
 <p>Creek-side soak off ID 21, with the deepest snow of the Idaho picks.</p>
-<div class="stats"><span><b>3,762 ft</b> vert</span><span><b>5.67 km²</b> steep N</span><span><b>5.9 km</b> van to spring</span><span><b>463 to 657 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>3,762 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>5.67 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>5.9 <small>km</small></dd></div><div><dt>Top snow</dt><dd>463 to 657 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">44.17716, -115.24664</code></td><td>ID 21, 5,050 ft, 118 to 206 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.17716,-115.24664">map</a> · <a href="https://caltopo.com/map.html#ll=44.17716,-115.24664&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">44.13419, -115.22866</code></td><td>8,812 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.13419,-115.22866">map</a> · <a href="https://caltopo.com/map.html#ll=44.13419,-115.22866&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">44.15675, -115.31465</code></td><td>Creek, 5 m; 1.4 km from ID 21 · <a href="https://www.google.com/maps/search/?api=1&amp;query=44.15675,-115.31465">map</a> · <a href="https://caltopo.com/map.html#ll=44.15675,-115.31465&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">None. Sawtooth AC zone is 4.3 km away. ID 21 closes for avalanche control.</td></tr>
-</table></section>
-<section class="pick"><h3>9. Weir Hot Springs, lower pool, ID</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick" id="weir" data-label="9" data-name="Weir, lower pool" data-pins='[["spring","Weir, lower pool",46.46286,-115.03582],["van","Van, US 12",46.46874,-114.92431],["top","Top, 7,182 ft",46.4448,-114.92472]]'>
+<figure class="photo"><img src="img/weir.jpg" width="1000" height="750" loading="lazy" alt="Clear green pool walled with flat stones and a log, forest around it"><figcaption>Weir Creek's pool. Photo: <a href="https://commons.wikimedia.org/wiki/File:Therapeutic_waters_(7041032709).jpg">Los Paseos from Earth</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>No. 9 · Idaho</span><span>No forecast</span></div>
+<h3>Weir Hot Springs, lower pool</h3>
 <p>Second Lochsa soak that shares the Jerry Johnson tour.</p>
-<div class="stats"><span><b>4,086 ft</b> vert</span><span><b>6.28 km²</b> steep N</span><span><b>8.6 km</b> van to spring</span><span><b>370 to 525 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>4,086 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>6.28 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>8.6 <small>km</small></dd></div><div><dt>Top snow</dt><dd>370 to 525 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">46.46874, -114.92431</code></td><td>US 12, 3,095 ft, 182 to 317 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.46874,-114.92431">map</a> · <a href="https://caltopo.com/map.html#ll=46.46874,-114.92431&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">46.44480, -114.92472</code></td><td>7,182 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.4448,-114.92472">map</a> · <a href="https://caltopo.com/map.html#ll=46.4448,-114.92472&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">46.46286, -115.03582</code></td><td>Weir Creek, 21 m; 0.5 km from US 12 · <a href="https://www.google.com/maps/search/?api=1&amp;query=46.46286,-115.03582">map</a> · <a href="https://caltopo.com/map.html#ll=46.46286,-115.03582&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">None. WCMAC Bitterroot zone is 20 km away.</td></tr>
-</table></section>
-<section class="pick"><h3>10. Buckeye, CA</h3>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+
+<article class="pick nophoto" id="buckeye" data-label="10" data-name="Buckeye" data-pins='[["spring","Buckeye",38.2389,-119.3322],["van","Van, Twin Lakes Road",38.14837,-119.37756],["top","Top, 12,274 ft",38.11406,-119.35786]]'>
+<div class="body">
+<div class="kicker"><span>No. 10 · California</span><span>Bridgeport AC</span></div>
+<h3>Buckeye</h3>
 <p>Ski-in camp soak above Bridgeport, paired with a Sawtooth Ridge tour off Twin Lakes Road. Likely the spring in a Tahoe Mountain Life video (2023).</p>
-<div class="stats"><span><b>4,010 ft</b> vert</span><span><b>4.34 km²</b> steep N</span><span><b>10.8 km</b> van to spring</span><span><b>235 to 333 in</b> top snowfall</span></div>
-<table>
+<dl class="stats"><div><dt>Vert</dt><dd>4,010 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>4.34 <small>km²</small></dd></div><div><dt>Van to spring</dt><dd>10.8 <small>km</small></dd></div><div><dt>Top snow</dt><dd>235 to 333 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">38.14837, -119.37756</code></td><td>Twin Lakes Road, 8,264 ft, 175 to 249 in/yr · <a href="https://www.google.com/maps/search/?api=1&amp;query=38.14837,-119.37756">map</a> · <a href="https://caltopo.com/map.html#ll=38.14837,-119.37756&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Top</th><td><code class="copy">38.11406, -119.35786</code></td><td>12,274 ft · <a href="https://www.google.com/maps/search/?api=1&amp;query=38.11406,-119.35786">map</a> · <a href="https://caltopo.com/map.html#ll=38.11406,-119.35786&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Spring</th><td><code class="copy">38.23890, -119.33220</code></td><td>Buckeye Creek; 5.5 km (3.4 mi) ski or sled in from a plowed road · <a href="https://www.google.com/maps/search/?api=1&amp;query=38.2389,-119.3322">map</a> · <a href="https://caltopo.com/map.html#ll=38.2389,-119.3322&amp;z=14&amp;b=mbt">topo</a></td></tr>
 <tr><th>Avy</th><td colspan="2">Bridgeport Avalanche Center.</td></tr>
-</table><p class="note">Plan it as a ski-in camp, not drive and soak. Winter plowing of Twin Lakes Road to this spot is unverified.</p></section>
+</table></div>
+<p class="note">Plan it as a ski-in camp, not drive and soak. Winter plowing of Twin Lakes Road to this spot is unverified.</p>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
+</div>
+</section>
 
-<h2>US 395 road trip: Bridgeport to Bishop</h2>
+<section class="plain wrap" id="us-395">
+<div class="secthead"><h2>US 395 road trip: Bridgeport to Bishop</h2></div>
 <p>The 395 hot springs route, reworked for winter: each soak paired with a tour you can park for. Snowfall here is a lower bound, since the gridded data undercounts the Sierra east side. Plowing on the side roads is unverified.</p>
 
-<section class="pick"><h3>Stop 1. Bridgeport: Travertine and Buckeye</h3>
-<div class="stats"><span><b>3,981 ft</b> vert</span><span><b>4.25 km²</b> steep N</span><span><b>235 to 333 in</b> top snowfall</span><span>Bridgeport Avalanche Center</span></div>
-<table>
+<article class="pick" id="stop-bridgeport" data-label="A" data-name="Stop 1, Bridgeport" data-pins='[["spring","Travertine",38.2483,-119.2056],["spring","Buckeye",38.2389,-119.3322],["van","Van, Twin Lakes Road",38.14905,-119.37673],["top","Top, 12,280 ft",38.11729,-119.35842]]'>
+<figure class="photo"><img src="img/travertine.jpg" width="1000" height="750" loading="lazy" alt="Blue pools on a pale travertine ridge split by a mineral crack"><figcaption>Travertine's ridge and pools. Photo: <a href="https://commons.wikimedia.org/wiki/File:Travertine-mound_Bridgeport_CA.jpg">noelwaters</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>Stop 1 · Bridgeport</span><span>Bridgeport AC</span></div>
+<h3>Travertine and Buckeye</h3>
+<dl class="stats"><div><dt>Vert</dt><dd>3,981 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>4.25 <small>km²</small></dd></div><div><dt>Top snow</dt><dd>235 to 333 <small>in</small></dd></div><div><dt>Soaks</dt><dd>2</dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">38.14905, -119.37673</code></td><td>Twin Lakes Road, 8,299 ft, 175 to 249 in/yr</td></tr>
 <tr><th>Top</th><td><code class="copy">38.11729, -119.35842</code></td><td>12,280 ft, Sawtooth Ridge side</td></tr>
 <tr><th>Soak</th><td><code class="copy">38.24830, -119.20560</code></td><td>Travertine, about 1 mi off 395 (winter road access unverified)</td></tr>
 <tr><th>Soak</th><td><code class="copy">38.23890, -119.33220</code></td><td>Buckeye, 3.4 mi ski or sled in; 10.7 km from the van</td></tr>
-</table></section>
+</table></div>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
 
-<section class="pick"><h3>Stop 2. Long Valley: four soaks, four tours (base camp here)</h3>
-<p>The strongest stop. Wild Willy's, Hilltop, Shepherd and Rock Tub sit within 2 km of each other, and four tours start 4 to 11 km away. Eastern Sierra Avalanche Center covers all of them.</p>
-<table>
+<article class="pick" id="stop-long-valley" data-label="B" data-name="Stop 2, Long Valley" data-pins='[["spring","Rock Tub",37.64765,-118.8095],["spring","Wild Willy&#39;s",37.66116,-118.76773],["spring","Hilltop",37.66414,-118.78886],["spring","Shepherd",37.66677,-118.80324],["van","Van, Convict",37.59926,-118.85051],["top","Top, Convict tour",37.55847,-118.85146],["van","Van, Airport",37.62883,-118.84352],["top","Top, Airport tour",37.58514,-118.85101],["van","Van, Crowley Lake",37.60312,-118.80152],["top","Top, Crowley Lake tour",37.55847,-118.8041],["van","Van, Tom&#39;s Place",37.57163,-118.70794],["top","Top, Tom&#39;s Place tour",37.53504,-118.68478]]'>
+<figure class="photo"><img src="img/hilltop.jpg" width="1000" height="666" loading="lazy" alt="Round stone-rimmed tub in a grassy valley below snowless Sierra peaks"><figcaption>Hilltop, one of the four Long Valley soaks. Photo: <a href="https://commons.wikimedia.org/wiki/File:Hilltop-hot-spring-2015.jpg">Eeekster</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure>
+<div class="body">
+<div class="kicker"><span>Stop 2 · Long Valley</span><span>Eastern Sierra AC</span></div>
+<h3>Four soaks, four tours</h3>
+<p>The strongest stop, and the base camp. Wild Willy's, Hilltop, Shepherd and Rock Tub sit within 2 km of each other, and four tours start 4 to 11 km away. Eastern Sierra Avalanche Center covers all of them.</p>
+<div class="tablewrap"><table>
 <tr><th>Tour</th><td>Van</td><td>Top</td><td>Vert, steep N, top snow</td></tr>
 <tr><th>Convict</th><td><code class="copy">37.59926, -118.85051</code></td><td><code class="copy">37.55847, -118.85146</code></td><td>4,011 ft, 3.00 km², 144 to 204 in. Convict Lake Road, 8,541 ft, 6.5 km to Rock Tub</td></tr>
 <tr><th>Airport</th><td><code class="copy">37.62883, -118.84352</code></td><td><code class="copy">37.58514, -118.85101</code></td><td>3,928 ft, 3.58 km², 110 to 156 in. Airport Road, 7,137 ft, 3.7 km to Rock Tub</td></tr>
 <tr><th>Crowley Lake</th><td><code class="copy">37.60312, -118.80152</code></td><td><code class="copy">37.55847, -118.80410</code></td><td>4,065 ft, 4.08 km², 103 to 146 in. Crowley Lake streets, 7,429 ft, 5.0 km to Rock Tub</td></tr>
 <tr><th>Tom's Place</th><td><code class="copy">37.57163, -118.70794</code></td><td><code class="copy">37.53504, -118.68478</code></td><td>4,099 ft, 3.19 km², 76 to 108 in. On US 395 itself, 7,622 ft, 11.3 km to Wild Willy's</td></tr>
 <tr><th>Soaks</th><td colspan="3">Wild Willy's <code class="copy">37.66116, -118.76773</code> · Hilltop <code class="copy">37.66414, -118.78886</code> · Shepherd <code class="copy">37.66677, -118.80324</code> · Rock Tub <code class="copy">37.64765, -118.80950</code></td></tr>
-</table>
-<p class="note">Benton Crossing Road to these springs is a dirt spur off a paved road; whether it is drivable after a storm is unverified.</p></section>
+</table></div>
+<p class="note">Benton Crossing Road to these springs is a dirt spur off a paved road; whether it is drivable after a storm is unverified.</p>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
 
-<section class="pick"><h3>Stop 3. Bishop: Keough's</h3>
-<div class="stats"><span><b>3,866 ft</b> vert</span><span><b>2.49 km²</b> steep N</span><span><b>100 to 141 in</b> top snowfall</span><span>Eastern Sierra AC</span></div>
-<table>
+<article class="pick nophoto" id="stop-bishop" data-label="C" data-name="Stop 3, Bishop" data-pins='[["spring","Keough&#39;s",37.2706,-118.4378],["van","Van, CA 168",37.3029,-118.53193],["top","Top, 10,386 ft",37.25817,-118.53176]]'>
+<div class="body">
+<div class="kicker"><span>Stop 3 · Bishop</span><span>Eastern Sierra AC</span></div>
+<h3>Keough's</h3>
+<dl class="stats"><div><dt>Vert</dt><dd>3,866 <small>ft</small></dd></div><div><dt>Steep N</dt><dd>2.49 <small>km²</small></dd></div><div><dt>Van to soak</dt><dd>9.1 <small>km</small></dd></div><div><dt>Top snow</dt><dd>100 to 141 <small>in</small></dd></div></dl>
+<div class="tablewrap"><table>
 <tr><th>Van</th><td><code class="copy">37.30290, -118.53193</code></td><td>CA 168 west of Bishop, 6,520 ft</td></tr>
 <tr><th>Top</th><td><code class="copy">37.25817, -118.53176</code></td><td>10,386 ft</td></tr>
 <tr><th>Soak</th><td><code class="copy">37.27060, -118.43780</code></td><td>Keough's, a developed pool, 9.1 km from the van</td></tr>
-</table>
-<p class="note">Higher tours start on South Lake, Sabrina and Glacier Lodge roads (3,400 to 4,100 ft, tops above 13,000 ft), but those roads are usually unplowed in winter as far as I recall.</p></section>
+</table></div>
+<p class="note">Higher tours start on South Lake, Sabrina and Glacier Lodge roads (3,400 to 4,100 ft, tops above 13,000 ft), but those roads are usually unplowed in winter as far as I recall.</p>
+<div class="actions"><button class="btn onmap" type="button">Show on map</button></div>
+</div>
+</article>
 
 <p><b>Skip or check in winter:</b> Benton Hot Springs has no ski tour within 28 km; treat it as a soak-only side trip. Bodie, Devils Postpile and the Bristlecone road are usually closed by snow, as far as I recall.</p>
+</section>
 
+<section class="plain wrap route">
 <h2>Other spots people mention</h2>
 <ul>
 <li><b>Goldbug, ID:</b> creek-side and the tour works (3,561 ft, 4.1 km² steep N), but the top gets only 159 to 226 in. <b>Fifth Water, UT:</b> 6.2 km from a plowed road.</li>
@@ -178,10 +400,14 @@ li{margin:5px 0}
 <li><b>Penny, CO (Crystal River):</b> passes everything, but the top reads only 118 to 168 in of snowfall.</li>
 <li><b>Trail Creek (Cascade), ID:</b> unresolved. Its plowed road is a minor road class the scan skipped. <b>Boat Box, ID:</b> its stored location looks wrong.</li>
 </ul>
+</section>
 
+<section class="plain wrap">
 <h2>Oregon and Washington</h2>
 <p>Westside springs sit at 1,000 to 1,600 ft, so tours from them top out near 5,000 ft with thin snow and the van parks in the rain (McCredie gets 4 to 6 in at the van, Umpqua 12 to 17 in). The best riverside soaks are far from a plowed road: Bagby 14 km, Olympic 11 km, Goldmyer 2.6 to 6.5 km. Scenic, above, is the exception.</p>
+</section>
 
+<section class="plain wrap" id="method">
 <h2>How this was worked out</h2>
 <ul>
 <li><b>Terrain:</b> USGS 3DEP elevation at 40 m. Steep means 35 to 50 degrees, north means facing 315 to 45 degrees.</li>
@@ -190,17 +416,173 @@ li{margin:5px 0}
 <li><b>Snowfall:</b> Daymet gridded data, median of the 2016 to 2025 winters, calibrated against NOAA and Environment Canada stations. Shown as a range.</li>
 <li><b>Avalanche forecasts:</b> avalanche.org forecast zones.</li>
 </ul>
-<p class="dim">Data: USGS 3DEP, OpenStreetMap contributors, ORNL Daymet, avalanche.org.</p>
-</div>
+<p class="sources">Data: USGS 3DEP, OpenStreetMap contributors, ORNL Daymet, avalanche.org. Photos: Wikimedia Commons, credited under each one; all are summer shots. Basemap: USGS The National Map and Esri.</p>
+</section>
+</main>
+
+<footer><div class="wrap"><span><a href="/">Built by Wilbur</a></span><span>Unlisted page. Check every spot by eye before you drive.</span></div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-document.querySelectorAll('code.copy').forEach(function (el) {
-  el.addEventListener('click', function () {
-    navigator.clipboard.writeText(el.textContent).then(function () {
-      el.classList.add('copied');
-      setTimeout(function () { el.classList.remove('copied'); }, 900);
+(function () {
+  // Copy a coordinate on tap.
+  document.querySelectorAll('code.copy').forEach(function (el) {
+    el.title = 'Copy';
+    el.addEventListener('click', function () {
+      navigator.clipboard.writeText(el.textContent).then(function () {
+        el.classList.add('copied');
+        setTimeout(function () { el.classList.remove('copied'); }, 900);
+      });
     });
   });
-});
+
+  if (!window.L) return;
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var USGS = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
+  var ESRI_TOPO = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+  var ESRI_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  var CONUS = [24.4, -125.0, 49.0, -66.9];
+  var DETAIL_ZOOM = 9; // van and top pins appear from here in
+
+  // Esri topo at small scales, the USGS quad itself once zoomed into CONUS.
+  var Quad = L.TileLayer.extend({
+    getTileUrl: function (c) {
+      var tpl = ESRI_TOPO;
+      if (c.z >= 10) {
+        var b = this._tileCoordsToBounds(c);
+        if (b.getSouth() >= CONUS[0] && b.getWest() >= CONUS[1] && b.getNorth() <= CONUS[2] && b.getEast() <= CONUS[3]) tpl = USGS;
+      }
+      return L.Util.template(tpl, { x: c.x, y: c.y, z: this._getZoomForUrl() });
+    }
+  });
+  var topo = new Quad('', { maxZoom: 16, attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a> · Esri, HERE, Garmin, USGS' });
+  var sat = L.tileLayer(ESRI_IMAGERY, { maxZoom: 17, attribution: 'Esri, Maxar, Earthstar Geographics' });
+
+  var map = L.map('map', { layers: [topo], scrollWheelZoom: false, zoomSnap: 0.5 });
+  L.control.layers({ 'Topo': topo, 'Imagery': sat }, null, { position: 'topright' }).addTo(map);
+  L.control.scale({ imperial: true, metric: true, position: 'bottomleft' }).addTo(map);
+  map.on('focus', function () { map.scrollWheelZoom.enable(); });
+  map.on('blur', function () { map.scrollWheelZoom.disable(); });
+
+  var brown = getComputedStyle(document.documentElement).getPropertyValue('--contour-index').trim() || '#7d5532';
+  var hydro = getComputedStyle(document.documentElement).getPropertyValue('--hydro').trim() || '#1f5fa0';
+
+  function icon(kind, label) {
+    if (kind === 'spring') {
+      var size = label ? 26 : 14;
+      return L.divIcon({ className: '', html: '<div class="pin-spring' + (label ? '' : ' minor') + '" style="width:' + size + 'px;height:' + size + 'px">' + (label || '') + '</div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    }
+    if (kind === 'van') return L.divIcon({ className: 'pin-van', iconSize: [11, 11], iconAnchor: [5.5, 5.5] });
+    return L.divIcon({ className: 'pin-top', html: '<svg width="14" height="12" viewBox="0 0 14 12"><path d="M7 0 14 12H0Z" fill="' + brown + '" stroke="#fcfcfa" stroke-width="1.5"/></svg>', iconSize: [14, 12], iconAnchor: [7, 10] });
+  }
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function fmt(ll) { return ll[0].toFixed(5) + ', ' + ll[1].toFixed(5); }
+
+  var detail = L.layerGroup();
+  var picks = [];
+  var allSprings = [];
+
+  document.querySelectorAll('article.pick[data-pins]').forEach(function (card) {
+    var pins = JSON.parse(card.getAttribute('data-pins'));
+    var label = card.getAttribute('data-label');
+    var img = card.querySelector('.photo img');
+    var h3 = card.querySelector('h3').textContent;
+    var kicker = card.querySelector('.kicker span').textContent;
+    var stats = Array.prototype.map.call(card.querySelectorAll('.stats div'), function (d) {
+      return d.querySelector('dt').textContent + ' ' + d.querySelector('dd').textContent;
+    }).slice(0, 3).join(' · ');
+    var bounds = L.latLngBounds([]);
+    var lines = [];
+    var springMarkers = [];
+    var firstSpring = true;
+    var vans = pins.filter(function (p) { return p[0] === 'van'; });
+
+    pins.forEach(function (p, i) {
+      var ll = [p[2], p[3]];
+      bounds.extend(ll);
+      if (p[0] === 'spring') {
+        var m = L.marker(ll, { icon: icon('spring', firstSpring ? label : ''), riseOnHover: true, zIndexOffset: firstSpring ? 1000 : 500, title: p[1] });
+        var html = (img ? '<img src="' + img.getAttribute('src') + '" alt="">' : '') +
+          '<div class="kicker">' + esc(kicker) + '</div><h4>' + esc(p[1]) + '</h4>' +
+          (firstSpring ? '<p>' + esc(stats) + '</p>' : '<p>Part of ' + esc(h3) + '.</p>') +
+          '<p><code>' + fmt(ll) + '</code></p><p><a href="#' + card.id + '">Go to the pick</a></p>';
+        m.bindPopup(html, { maxWidth: 260 });
+        m.on('click', function () { select(entry, false); });
+        m.addTo(map);
+        springMarkers.push(m);
+        allSprings.push(ll);
+        firstSpring = false;
+      } else {
+        var mk = L.marker(ll, { icon: icon(p[0]), title: p[1] });
+        mk.bindTooltip(esc(p[1]), { className: 'pin-label', direction: 'right', offset: [8, 0] });
+        mk.bindPopup('<h4>' + esc(p[1]) + '</h4><p><code>' + fmt(ll) + '</code></p><p>' + esc(h3) + ' · <a href="#' + card.id + '">pick</a></p>');
+        detail.addLayer(mk);
+        // A van draws its tour to the top listed after it.
+        if (p[0] === 'van' && pins[i + 1] && pins[i + 1][0] === 'top') {
+          lines.push(L.polyline([ll, [pins[i + 1][2], pins[i + 1][3]]], { color: brown, weight: 2, dashArray: '5 5', opacity: 0.9 }));
+        }
+      }
+    });
+    // With one van, also draw the drive or walk to the main spring.
+    if (vans.length === 1) {
+      var s = pins.filter(function (p) { return p[0] === 'spring'; })[0];
+      lines.push(L.polyline([[vans[0][2], vans[0][3]], [s[2], s[3]]], { color: hydro, weight: 2, dashArray: '2 6', opacity: 0.9 }));
+    }
+    lines.forEach(function (l) { detail.addLayer(l); });
+
+    var entry = { card: card, bounds: bounds, springs: springMarkers };
+    picks.push(entry);
+    card.querySelector('.onmap').addEventListener('click', function () { select(entry, true); });
+  });
+
+  var current = null;
+  function select(entry, fly) {
+    if (current) {
+      current.card.classList.remove('active');
+      current.springs.forEach(function (m) { var el = m.getElement(); if (el) el.firstChild.classList.remove('on'); });
+    }
+    current = entry;
+    entry.card.classList.add('active');
+    entry.springs.forEach(function (m) { var el = m.getElement(); if (el) el.firstChild.classList.add('on'); });
+    if (fly) {
+      document.getElementById('map-section').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      var opts = { padding: [48, 48], maxZoom: 13 };
+      if (reduce) map.fitBounds(entry.bounds, opts); else map.flyToBounds(entry.bounds, Object.assign({ duration: 1.1 }, opts));
+    }
+  }
+
+  function syncDetail() {
+    if (map.getZoom() >= DETAIL_ZOOM) { if (!map.hasLayer(detail)) detail.addTo(map); }
+    else if (map.hasLayer(detail)) map.removeLayer(detail);
+  }
+
+  // Quad collar: corner coordinates in degrees, minutes, seconds.
+  function dms(v, pos, neg) {
+    var a = Math.abs(v), d = Math.floor(a), mf = (a - d) * 60, m = Math.floor(mf), s = Math.round((mf - m) * 60);
+    if (s === 60) { s = 0; m += 1; }
+    if (m === 60) { m = 0; d += 1; }
+    return d + '°' + String(m).padStart(2, '0') + "'" + String(s).padStart(2, '0') + '" ' + (v >= 0 ? pos : neg);
+  }
+  function collar() {
+    var b = map.getBounds();
+    document.getElementById('nw').textContent = dms(b.getNorth(), 'N', 'S') + ' ' + dms(b.getWest(), 'E', 'W');
+    document.getElementById('ne').textContent = dms(b.getNorth(), 'N', 'S') + ' ' + dms(b.getEast(), 'E', 'W');
+    document.getElementById('se').textContent = dms(b.getSouth(), 'N', 'S') + ' ' + dms(b.getEast(), 'E', 'W');
+  }
+
+  map.on('zoomend', syncDetail);
+  map.on('moveend', collar);
+  map.fitBounds(L.latLngBounds(allSprings), { padding: [28, 28] });
+  syncDetail();
+  collar();
+
+  // Deep link: /ski-soak#kirkham opens with that pick framed.
+  var hash = location.hash.slice(1);
+  var hit = picks.filter(function (p) { return p.card.id === hash; })[0];
+  if (hit) { map.fitBounds(hit.bounds, { padding: [48, 48], maxZoom: 13 }); select(hit, false); }
+})();
 </script>
 </body>
 </html>
